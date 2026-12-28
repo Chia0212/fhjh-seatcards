@@ -52,7 +52,7 @@ SOFTWARE.
 <select id=mode aria-label=顯示方式><option>姓名 職稱 並列</option><option>職稱 姓名 並列</option><option>只顯示職稱</option><option>只顯示姓名</option></select><div id=pairSettings class="grid" style="margin-top:12px;padding:12px;background:#f3fbfa;border-radius:10px"><label>職稱大小 <output id=titleSizeO>100%</output><input type=range id=titleSize min=50 max=100 step=5 value=100 aria-label="職稱大小"></label><label>姓名與職稱間距 <output id=pairGapO>35%</output><input type=range id=pairGap min=0 max=100 step=5 value=35 aria-label="姓名與職稱間距"></label><small style="grid-column:1/-1;margin:0">100% 同字級；縮小職稱時，文字底部自動對齊。</small></div><p id=msg role=alert></p></section></div>
 <div><section><h2>即時預覽<b class=end id=dims></b></h2><div id=stage><canvas id=cv></canvas></div>
 <div class="row bar"><button id=prev aria-label=上一張>‹</button><select id=pos aria-label=選擇預覽></select><button id=next aria-label=下一張>›</button><small id=count></small></div>
-<label class=row>列印排版<select id=layout style="flex:1"><option>A4 三折立牌（一人一頁）</option><option>多張裁切（原排版）</option></select></label><p id=guide>前兩面各高 10.1 公分，第三面 9.5 公分留白反摺。沿距上緣 10.1、20.2 公分的虛線摺好，放入雙面壓克力夾牌。列印請選 A4、實際大小（100%），勿縮放。</p><div class="row actions" style="margin-top:12px"><button id=png>下載這張 PNG</button><button class=primary id=printAll>全部列印 / 存成 PDF</button><button class=primary id=pdf>下載 A4 立牌 PDF</button></div><p id=hint style="text-align:right"></p></section>
+<label class=row>列印排版<select id=layout style="flex:1"><option>A4 三折立牌（一人一頁）</option><option>多張裁切（原排版）</option></select></label><p id=guide>前兩面各高 10.1 公分，第三面 9.5 公分留白反摺。沿距上緣 10.1、20.2 公分的虛線摺好，放入雙面壓克力夾牌。按「列印立牌」會在新分頁開啟 PDF。請選 A4 直式、實際大小（100%），不要選「符合頁面」。</p><div class="row actions" style="margin-top:12px"><button id=png>下載這張 PNG</button><button class=primary id=printAll>全部列印 / 存成 PDF</button><button class=primary id=pdf>下載 A4 立牌 PDF</button></div><div id=pdfStatus role=status></div><p id=hint style="text-align:right"></p></section>
 <section id=sty><h2>版面設定<button class="link end" onclick="$('fontFile').click()">＋ 載入自己的字型</button></h2><input type=file hidden id=fontFile accept=".ttf,.otf,.woff,.woff2">
 <div class=grid><label>字體<select id=font><optgroup label="內建字型"><option value="Seat0" >源泉圓體月・粗圓</option><option value="Seat1" >芫荽</option><option value="Seat2" >清松手寫體 1・圓潤</option><option value="Seat3" selected>清松手寫體 2・秀氣</option><option value="Seat4" >清松手寫體 9・文青</option></optgroup><optgroup label="電腦字型"><option value="Microsoft JhengHei, sans-serif">清晰黑體</option><option value="kai">標楷體（本機）</option><option value="serif">明體</option></optgroup></select></label><label>文字顏色<input type=color value="#646064" id=ink></label>
 <label><output id=sizeO></output>字級上限<input type=range min=12 max=85 value=55 id=size></label><label><output id=spaceO></output>字距<input type=range min=0 max=50 value=14 id=space></label></div>
@@ -498,7 +498,7 @@ $('prev').disabled=!at;$('next').disabled=at>=cards.length-1;$('pdf').disabled=$
 draw($('font').value==='kai'&&!kaiReady?[]:cards[at]||['校長'],$ ('cv'))}
 $('layout').onchange=refresh
 function box(w,h){let k=Math.min(1,20/w,9.7/h);return [w*k,h*k]}
-function refresh(){fontInfo();
+function refresh(){clearFallback();fontInfo();
 $('orig').setAttribute('aria-pressed',bg===defaultImg);$('school').setAttribute('aria-pressed',bg===schoolImg)
 $('fit').hidden=bg===schoolImg
 
@@ -528,10 +528,10 @@ $('clear').onclick=()=>{$('list').value='';refresh();$('list').focus()}
 for(let id of ['list','mode','fit','sty','pairSettings'])$(id).oninput=refresh
 for(let id of ['w','h'])$(id).onchange=()=>{$(id).value=id==='w'?W:H}
 $('png').onclick=()=>{let a=el('a');a.download=(at+1)+'_'+cards[at].join('_')+'.png';a.href=$('cv').toDataURL();a.click()}
-$('pdf').onclick=async()=>{
-const btn=$('pdf');btn.disabled=true
-try{
+async function makeTentPDF(){
 const {PDFDocument,degrees,rgb}=PDFLib,doc=await PDFDocument.create(),unit=72/2.54,A=21*unit,P=29.7*unit,F=10.1*unit
+doc.setTitle('貴賓座位牌｜A4 直式・請以實際大小 100% 列印')
+doc.catalog.getOrCreateViewerPreferences().setPrintScaling(PDFLib.PrintScaling.None)
 const [w,h]=box(W,H).map(v=>v*unit),c=el('canvas')
 for(let row of cards){
 let img=await doc.embedJpg(draw(row,c).toDataURL('image/jpeg',.96))
@@ -540,17 +540,56 @@ page.drawImage(img,{x:(A+w)/2,y:P-F/2+h/2,width:w,height:h,rotate:degrees(180)})
 page.drawImage(img,{x:(A-w)/2,y:P-1.5*F-h/2,width:w,height:h})
 for(let y of [P-F,P-2*F])page.drawLine({start:{x:unit*.5,y},end:{x:A-unit*.5,y},thickness:.42,color:rgb(.69,.73,.73),dashArray:[3,4]})
 }
-const a=el('a');a.download='貴賓座位牌_A4三折.pdf';a.href=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-}catch(e){$('msg').textContent='PDF 產生失敗，請改按「列印立牌」並選擇另存為 PDF。';console.error(e)}
-finally{btn.disabled=!cards.length||pending}}
+return new Blob([await doc.save()],{type:'application/pdf'})
+}
+var fallbackURL
+function clearFallback(){
+ if(fallbackURL)URL.revokeObjectURL(fallbackURL)
+ fallbackURL=null
+ $('pdfStatus').replaceChildren()
+}
+async function outputTent(preview){
+ const status=$('pdfStatus')
+ clearFallback()
+ const tab=preview?window.open('','_blank'):null
+ const editor=document.querySelector('article')
+ editor.inert=true
+ status.textContent='正在製作 A4 立牌 PDF…'
+ try{
+   if(tab){
+     tab.document.title='A4 立牌 PDF'
+     tab.document.body.textContent='正在製作 A4 立牌 PDF… 開啟後請以實際大小（100%）列印。'
+   }
+   const url=URL.createObjectURL(await makeTentPDF())
+   status.replaceChildren()
+   if(!preview){
+     const a=el('a')
+     a.download='貴賓座位牌_A4三折.pdf'
+     a.href=url
+     document.body.append(a);a.click();a.remove()
+     setTimeout(()=>URL.revokeObjectURL(url),60000)
+   }else if(tab&&!tab.closed){
+     tab.location.replace(url)
+     const timer=setInterval(()=>{
+       if(tab.closed){clearInterval(timer);URL.revokeObjectURL(url)}
+     },3000)
+   }else{
+     fallbackURL=url
+     const link=el('a')
+     link.target='_blank';link.rel='noopener';link.href=url
+     link.textContent='點此開啟 A4 立牌 PDF'
+     status.append('新分頁未開啟，請',link,'。')
+   }
+ }catch(e){
+   if(tab&&!tab.closed)tab.close()
+   status.textContent='PDF 製作失敗，請減少每次列印的人數後再試。'
+   console.error(e)
+ }finally{editor.inert=false}
+}
+$('pdf').onclick=()=>outputTent(false)
 $('printAll').onclick=async()=>{
-if(!idx('layout')){
-$('printstyle').textContent='@page{size:A4 portrait;margin:0}.page{position:relative;display:block;width:210mm;height:296.8mm;overflow:hidden}.page img{position:absolute;outline:none;left:50%;transform:translate(-50%,-50%)}.page img:first-child{top:50.5mm;transform:translate(-50%,-50%) rotate(180deg)}.page img:nth-child(2){top:151.5mm}.page:before,.page:after{content:"";position:absolute;left:5mm;right:5mm;top:101mm;border-top:.15mm dashed #b0baba}.page:after{top:202mm}'
-let [w,h]=box(W,H),c=el('canvas'),imgs=[];$('paper').replaceChildren()
-for(let row of cards){let page=el('div');page.className='page';$('paper').append(page)
-let src=draw(row,c).toDataURL('image/jpeg',.96)
-for(let i=0;i<2;i++){let im=new Image();im.src=src;im.style.cssText='width:'+w+'cm;height:'+h+'cm';page.append(im);imgs.push(im.decode())}}
-await Promise.all(imgs);window.print();return}
+if(!idx('layout'))return outputTent(true)
+
 
 $('printstyle').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:0}.page{height:'+(wide?209:296)+'mm}'
 let page,imgs=[],c=el('canvas');$('paper').replaceChildren()
