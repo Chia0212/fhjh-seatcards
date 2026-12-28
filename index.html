@@ -49,7 +49,7 @@ SOFTWARE.
 <section><h2><b>2</b>貴賓名單<button class="end link" id=clear>清空</button></h2><button style="width:100%;color:#08766f" onclick="$('excel').click()">匯入 Excel 名單（.xlsx）</button><input hidden type=file id=excel accept=".xlsx">
 <textarea id=list rows=5 aria-label=貴賓名單 placeholder="林小晴|校長&#10;陳小宇 家長會長"></textarea>
 <p>每行一張，輸入「姓名｜職稱」或「姓名 職稱」，也可以貼上 Excel 兩欄。姓名含空格時請用 | 分隔。單欄文字直接印出。</p>
-<select id=mode aria-label=顯示方式><option>姓名 職稱 並列</option><option>職稱 姓名 並列</option><option>只顯示職稱</option><option>只顯示姓名</option></select><p id=msg role=alert></p></section></div>
+<select id=mode aria-label=顯示方式><option>姓名 職稱 並列</option><option>職稱 姓名 並列</option><option>職稱上、姓名下</option><option>只顯示職稱</option><option>只顯示姓名</option></select><p id=msg role=alert></p></section></div>
 <div><section><h2>即時預覽<b class=end id=dims></b></h2><div id=stage><canvas id=cv></canvas></div>
 <div class="row bar"><button id=prev aria-label=上一張>‹</button><select id=pos aria-label=選擇預覽></select><button id=next aria-label=下一張>›</button><small id=count></small></div>
 <label class=row>列印排版<select id=layout style="flex:1"><option>A4 三折立牌（一人一頁）</option><option>多張裁切（原排版）</option></select></label><p id=guide>每格高 9.9 公分。上格倒放、中格正放、下格留白當底座。沿兩條虛線摺起，將兩端貼合。</p><div class="row actions" style="margin-top:12px"><button id=png>下載這張 PNG</button><button class=primary id=printAll>全部列印 / 存成 PDF</button><button class=primary id=pdf>下載 A4 立牌 PDF</button></div><p id=hint style="text-align:right"></p></section>
@@ -455,6 +455,14 @@ else if(bg.naturalWidth){let u=bg.naturalWidth,v=bg.naturalHeight,k=(idx('fit')?
 if(idx('fit')===2)g.drawImage(bg,0,0,a,b);else g.drawImage(bg,(a-u*k)/2,(b-v*k)/2,u*k,v*k)}
 let X=val('x')/100,Y=val('y')/100;if(fu)Y=.018+Y*.24
 g.fillStyle=$('ink').value;g.textBaseline='alphabetic'
+if(lines.runs){
+let z=b*(fu?.54:1)*Math.min(val('size')/100,(.91-2*Math.abs(Y))*.95),runs=lines.runs
+function width(){return runs.reduce((sum,[t,k])=>{g.font=($('bold').checked?'bold ':'')+(z*k)+'px '+family;return sum+Array.from(t).reduce((n,ch)=>n+g.measureText(ch).width+z*k*val('space')/100,0)},0)+z*.25}
+let total=width();z*=Math.min(1,a*(.88-2*Math.abs(X))/total);total=width()
+let left=a*(.5+X)-total/2
+for(let [t,k] of runs){let size=z*k;g.font=($('bold').checked?'bold ':'')+size+'px '+family;let m=g.measureText(t),mid=b*(.5+Y),base=mid+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2
+for(let ch of Array.from(t)){let dw=g.measureText(ch).width;if(!hand||!/[㐀-鿿]/.test(ch)||!letter(g,ch,left+dw/2,mid,size,key))g.fillText(ch,left,base);left+=dw+size*val('space')/100}left+=z*.25}
+return c}
 lines.forEach((s,i)=>{
 let chars=Array.from(s),z=b*(fu?.54:1)*Math.min(val('size')/100,(.91-2*Math.abs(Y))*.95)/(lines.length===2?1.9:1)*(lines.length===2&&!i?.72:1)
 function measure(){g.font=($('bold').checked?'bold ':'')+z+'px '+family
@@ -485,7 +493,9 @@ let parts=line.split(/[|｜\t]/)
 if(parts.length===1)parts=line.trim().split(/\s+/)
 let name=parts.shift().trim(),title=parts.join(' ').trim()
 if(!name||!title)return [name||title].filter(Boolean)
-return [[name+' '+title,title+' '+name,title,name][mode]]
+if(mode===0||mode===1){let row=[mode===0?name+' '+title:title+' '+name];row.runs=mode===0?[[name,1],[title,.72]]:[[title,.72],[name,1]];return row}
+if(mode===2)return [title,name]
+return [mode===3?title:name]
 }).filter(row=>row.length)
 $('pos').replaceChildren(...(cards.length?cards:[['範例・校長']]).map((r,i)=>new Option((cards.length?(i+1)+'　':'')+r.join(' '),i)))
 $('count').textContent='共 '+cards.length+' 張'
