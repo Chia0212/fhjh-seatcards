@@ -1,6 +1,6 @@
 <!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>貴賓座位牌生成器</title><meta name="description" content="福和國中 輔導處生涯組｜匯入底圖、名單，製作 A4 三折貴賓座位牌。"><meta property="og:title" content="貴賓座位牌生成器"><meta property="og:description" content="自訂底圖 × 批次匯入 × 一鍵輸出 A4 三折立牌"><meta property="og:type" content="website"><meta property="og:image" content="https://chia0212.github.io/fhjh-seatcards/preview.png">
 <style>.choose{margin-bottom:10px}.choose button[aria-pressed=true]{background:#117772;color:white}.choose img{width:100%;display:block;margin-bottom:5px}#fontNote{overflow-wrap:anywhere}
-*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#213f45;font:15px/1.6 "Microsoft JhengHei",sans-serif}main{max-width:1240px;margin:auto;padding:26px 4%}header,.row,h2{display:flex;align-items:center;gap:10px}header{margin-bottom:22px}h1{font-size:23px;margin:0;letter-spacing:1px}header svg{background:#127775;border-radius:13px;padding:9px}small,p{color:#62777e;font-size:13px;margin:6px 0}.end{margin-left:auto}article{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}section,dialog{background:white;border:1px solid #dee6e6;border-radius:17px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #20303004}h2{font-size:17px;margin:0 0 14px}b{background:#def4f0;color:#167673;border-radius:8px;padding:2px 8px;font-size:14px}button,select,textarea,input{font:inherit;color:inherit;background:white;border:1px solid #cedcdd;border-radius:9px;padding:8px;max-width:100%;min-width:0}button,select{cursor:pointer}button{font-size:14px;font-weight:600;padding:9px 13px}button:hover{border-color:#238c85;color:#157575}.primary{background:#117772;color:white;border-color:transparent}.primary:hover{background:#095d5b;color:white}button:disabled{opacity:.45;cursor:default}.link{color:#157875;border:0;padding:4px;font-size:13px}.drop{width:100%;border:1px dashed #72b6b0;background:#f3fbfa;color:#117772;padding:18px 6px}.drop small{display:block;font-weight:400}textarea,select{width:100%}textarea{margin:10px 0 0;resize:vertical;line-height:1.85;padding:12px}input[type=number]{width:70px}input[type=range],input[type=checkbox]{accent-color:#137c74}input[type=color]{height:41px;width:100%;padding:4px}.row>*{min-width:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}label{font-size:14px}label>*{display:block}#stage{background:radial-gradient(#cddadb 0.7px,transparent 1px) 0 0/14px 14px,#eef3f3;padding:7% 4%;border-radius:12px}canvas{display:block;width:100%;box-shadow:0 7px 18px #2030411a}.bar{justify-content:center;margin:13px auto;flex-wrap:wrap}.bar button{padding:3px 12px}.actions{flex-wrap:wrap;justify-content:flex-end}#msg{color:#ac422d;overflow-wrap:anywhere}#fileName{overflow-wrap:anywhere}dialog{margin:auto;width:min(440px,94vw);color:inherit}dialog::backdrop{background:#1236}#sample{white-space:pre-wrap;max-height:155px;overflow:auto;background:#f2f7f7;padding:10px}#paper{display:none}input[type=range]{width:100%}output{float:right;color:#09746f}#pos{width:auto;max-width:56%}summary{cursor:pointer}details{margin-top:14px}#dims{font-weight:400} @media(max-width:850px){article{grid-template-columns:1fr}header small{display:none}main{padding:16px}section{padding:15px}article{gap:0}.actions button{flex:auto}h1{font-size:20px}}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#213f45;font:15px/1.6 "Microsoft JhengHei",sans-serif}main{max-width:1240px;margin:auto;padding:26px 4%}header,.row,h2{display:flex;align-items:center;gap:10px}header{margin-bottom:22px}h1{font-size:23px;margin:0;letter-spacing:1px}header svg{background:#127775;border-radius:13px;padding:9px}small,p{color:#62777e;font-size:13px;margin:6px 0}.end{margin-left:auto}article{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}section,dialog{background:white;border:1px solid #dee6e6;border-radius:17px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #20303004}h2{font-size:17px;margin:0 0 14px}b{background:#def4f0;color:#167673;border-radius:8px;padding:2px 8px;font-size:14px}button,select,textarea,input{font:inherit;color:inherit;background:white;border:1px solid #cedcdd;border-radius:9px;padding:8px;max-width:100%;min-width:0}button,select{cursor:pointer}button{font-size:14px;font-weight:600;padding:9px 13px}button:hover{border-color:#238c85;color:#157575}.primary{background:#117772;color:white;border-color:transparent}.primary:hover{background:#095d5b;color:white}button:disabled{opacity:.45;cursor:default}.link{color:#157875;border:0;padding:4px;font-size:13px}.drop{width:100%;border:1px dashed #72b6b0;background:#f3fbfa;color:#117772;padding:18px 6px}.drop small{display:block;font-weight:400}textarea,select{width:100%}textarea{margin:10px 0 0;resize:vertical;line-height:1.85;padding:12px}input[type=number]{width:70px}input[type=range],input[type=checkbox]{accent-color:#137c74}input[type=color]{height:41px;width:100%;padding:4px}.row>*{min-width:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}label{font-size:14px}label>*{display:block}#pairSettings[hidden]{display:none}#stage{background:radial-gradient(#cddadb 0.7px,transparent 1px) 0 0/14px 14px,#eef3f3;padding:7% 4%;border-radius:12px}canvas{display:block;width:100%;box-shadow:0 7px 18px #2030411a}.bar{justify-content:center;margin:13px auto;flex-wrap:wrap}.bar button{padding:3px 12px}.actions{flex-wrap:wrap;justify-content:flex-end}#msg{color:#ac422d;overflow-wrap:anywhere}#fileName{overflow-wrap:anywhere}dialog{margin:auto;width:min(440px,94vw);color:inherit}dialog::backdrop{background:#1236}#sample{white-space:pre-wrap;max-height:155px;overflow:auto;background:#f2f7f7;padding:10px}#paper{display:none}input[type=range]{width:100%}output{float:right;color:#09746f}#pos{width:auto;max-width:56%}summary{cursor:pointer}details{margin-top:14px}#dims{font-weight:400} @media(max-width:850px){article{grid-template-columns:1fr}header small{display:none}main{padding:16px}section{padding:15px}article{gap:0}.actions button{flex:auto}h1{font-size:20px}}
 @media print{main,dialog{display:none!important}body{background:white}#paper{display:block}.page{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm;break-after:page}.page:last-child{break-after:auto}.page img{outline:.15mm dashed #aaa;break-inside:avoid}}
 </style><style id=printstyle></style>
 <script>/*MIT License
@@ -49,7 +49,7 @@ SOFTWARE.
 <section><h2><b>2</b>貴賓名單<button class="end link" id=clear>清空</button></h2><button style="width:100%;color:#08766f" onclick="$('excel').click()">匯入 Excel 名單（.xlsx）</button><input hidden type=file id=excel accept=".xlsx">
 <textarea id=list rows=5 aria-label=貴賓名單 placeholder="林小晴|校長&#10;陳小宇 家長會長"></textarea>
 <p>每行一張，輸入「姓名｜職稱」或「姓名 職稱」，也可以貼上 Excel 兩欄。姓名含空格時請用 | 分隔。單欄文字直接印出。</p>
-<select id=mode aria-label=顯示方式><option>姓名 職稱 並列</option><option>職稱 姓名 並列</option><option>職稱上、姓名下</option><option>只顯示職稱</option><option>只顯示姓名</option></select><p id=msg role=alert></p></section></div>
+<select id=mode aria-label=顯示方式><option>姓名 職稱 並列</option><option>職稱 姓名 並列</option><option>只顯示職稱</option><option>只顯示姓名</option></select><div id=pairSettings class="grid" style="margin-top:12px;padding:12px;background:#f3fbfa;border-radius:10px"><label>職稱大小 <output id=titleSizeO>100%</output><input type=range id=titleSize min=50 max=100 step=5 value=100 aria-label="職稱大小"></label><label>姓名與職稱間距 <output id=pairGapO>35%</output><input type=range id=pairGap min=0 max=100 step=5 value=35 aria-label="姓名與職稱間距"></label><small style="grid-column:1/-1;margin:0">100% 同字級；縮小職稱時，文字底部自動對齊。</small></div><p id=msg role=alert></p></section></div>
 <div><section><h2>即時預覽<b class=end id=dims></b></h2><div id=stage><canvas id=cv></canvas></div>
 <div class="row bar"><button id=prev aria-label=上一張>‹</button><select id=pos aria-label=選擇預覽></select><button id=next aria-label=下一張>›</button><small id=count></small></div>
 <label class=row>列印排版<select id=layout style="flex:1"><option>A4 三折立牌（一人一頁）</option><option>多張裁切（原排版）</option></select></label><p id=guide>每格高 9.9 公分。上格倒放、中格正放、下格留白當底座。沿兩條虛線摺起，將兩端貼合。</p><div class="row actions" style="margin-top:12px"><button id=png>下載這張 PNG</button><button class=primary id=printAll>全部列印 / 存成 PDF</button><button class=primary id=pdf>下載 A4 立牌 PDF</button></div><p id=hint style="text-align:right"></p></section>
@@ -456,13 +456,32 @@ if(idx('fit')===2)g.drawImage(bg,0,0,a,b);else g.drawImage(bg,(a-u*k)/2,(b-v*k)/
 let X=val('x')/100,Y=val('y')/100;if(fu)Y=.018+Y*.24
 g.fillStyle=$('ink').value;g.textBaseline='alphabetic'
 if(lines.runs){
-let z=b*(fu?.54:1)*Math.min(val('size')/100,(.91-2*Math.abs(Y))*.95),runs=lines.runs
-function width(){return runs.reduce((sum,[t,k])=>{g.font=($('bold').checked?'bold ':'')+(z*k)+'px '+family;return sum+Array.from(t).reduce((n,ch)=>n+g.measureText(ch).width+z*k*val('space')/100,0)},0)+z*.25}
-let total=width();z*=Math.min(1,a*(.88-2*Math.abs(X))/total);total=width()
-let left=a*(.5+X)-total/2
-for(let [t,k] of runs){let size=z*k;g.font=($('bold').checked?'bold ':'')+size+'px '+family;let m=g.measureText(t),mid=b*(.5+Y),base=mid+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2
-for(let ch of Array.from(t)){let dw=g.measureText(ch).width;if(!hand||!/[㐀-鿿]/.test(ch)||!letter(g,ch,left+dw/2,mid,size,key))g.fillText(ch,left,base);left+=dw+size*val('space')/100}left+=z*.25}
-return c}
+ let z=b*(fu?.54:1)*Math.min(val('size')/100,(.91-2*Math.abs(Y))*.95),runs=lines.runs
+ const fontFor=size=>($('bold').checked?'bold ':'')+size+'px '+family
+ function metrics(){
+   return runs.map(([t,k])=>{
+     let size=z*k,chars=Array.from(t),spacing=size*val('space')/100
+     g.font=fontFor(size)
+     let glyphs=chars.map(ch=>({ch,m:g.measureText(ch)})),visible=glyphs.filter(v=>v.ch.trim())
+     let ascent=Math.max(...visible.map(v=>Number.isFinite(v.m.actualBoundingBoxAscent)?v.m.actualBoundingBoxAscent:size*.8))
+     let descent=Math.max(...visible.map(v=>Number.isFinite(v.m.actualBoundingBoxDescent)?v.m.actualBoundingBoxDescent:size*.2))
+     return {size,spacing,glyphs,ascent,descent,width:glyphs.reduce((a,v)=>a+v.m.width,0)+Math.max(0,chars.length-1)*spacing}
+   })
+ }
+ const gap=()=>z*val('pairGap')/100, total=ms=>ms.reduce((n,r)=>n+r.width,0)+gap()*(ms.length-1)
+ let ms=metrics()
+ z*=Math.min(1,a*(.88-2*Math.abs(X))/Math.max(1,total(ms)));ms=metrics()
+ let left=a*(.5+X)-total(ms)/2,mid=b*(.5+Y),bottom=mid+Math.max(...ms.map(r=>r.ascent+r.descent))/2
+ for(let r of ms){
+   g.font=fontFor(r.size)
+   let base=bottom-r.descent,runMid=bottom-(r.ascent+r.descent)/2
+   r.glyphs.forEach(({ch,m},i)=>{
+     if(!hand||!/[㐀-鿿]/.test(ch)||!letter(g,ch,left+m.width/2,runMid,r.size,key))g.fillText(ch,left,base)
+     left+=m.width+(i<r.glyphs.length-1?r.spacing:0)
+   })
+   left+=gap()
+ }
+ return c}
 lines.forEach((s,i)=>{
 let chars=Array.from(s),z=b*(fu?.54:1)*Math.min(val('size')/100,(.91-2*Math.abs(Y))*.95)/(lines.length===2?1.9:1)*(lines.length===2&&!i?.72:1)
 function measure(){g.font=($('bold').checked?'bold ':'')+z+'px '+family
@@ -487,15 +506,14 @@ W=Math.min(27,Math.max(3,val('w')));H=Math.min(19,Math.max(2,val('h')));wide=W>2
 n=Math.floor(((wide?200:287)+3)/(H*10+3))
 $('dims').textContent=W+' × '+H+' cm'
 for(let id of ['size','space'])$(id+'O').textContent=val(id)+'%'
-let mode=idx('mode')
+let mode=idx('mode');$('pairSettings').hidden=mode>1;$('titleSizeO').textContent=val('titleSize')+'%';$('pairGapO').textContent=val('pairGap')+'%'
 cards=$('list').value.split(/\r?\n/).map(line=>{
 let parts=line.split(/[|｜\t]/)
 if(parts.length===1)parts=line.trim().split(/\s+/)
 let name=parts.shift().trim(),title=parts.join(' ').trim()
 if(!name||!title)return [name||title].filter(Boolean)
-if(mode===0||mode===1){let row=[mode===0?name+' '+title:title+' '+name];row.runs=mode===0?[[name,1],[title,.72]]:[[title,.72],[name,1]];return row}
-if(mode===2)return [title,name]
-return [mode===3?title:name]
+if(mode===0||mode===1){let row=[mode===0?name+' '+title:title+' '+name],ratio=val('titleSize')/100;row.runs=mode===0?[[name,1],[title,ratio]]:[[title,ratio],[name,1]];return row}
+return [mode===2?title:name]
 }).filter(row=>row.length)
 $('pos').replaceChildren(...(cards.length?cards:[['範例・校長']]).map((r,i)=>new Option((cards.length?(i+1)+'　':'')+r.join(' '),i)))
 $('count').textContent='共 '+cards.length+' 張'
@@ -507,7 +525,7 @@ if(fold&&cards.length)$('hint').textContent='A4 直式 · 共 '+cards.length+' �
 show()}
 $('pos').onchange=()=>{at=idx('pos');show()};$('next').onclick=()=>{at++;show()};$('prev').onclick=()=>{at--;show()}
 $('clear').onclick=()=>{$('list').value='';refresh();$('list').focus()}
-for(let id of ['list','mode','fit','sty'])$(id).oninput=refresh
+for(let id of ['list','mode','fit','sty','pairSettings'])$(id).oninput=refresh
 for(let id of ['w','h'])$(id).onchange=()=>{$(id).value=id==='w'?W:H}
 $('png').onclick=()=>{let a=el('a');a.download=(at+1)+'_'+cards[at].join('_')+'.png';a.href=$('cv').toDataURL();a.click()}
 $('pdf').onclick=async()=>{
