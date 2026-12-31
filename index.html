@@ -51,7 +51,7 @@ SOFTWARE.
 <textarea id=list rows=5 aria-label=貴賓名單 placeholder="林小晴|校長&#10;陳小宇 家長會長"></textarea>
 <p>每行一張，輸入「姓名｜職稱」或「姓名 職稱」，也可以貼上 Excel 兩欄。姓名含空格時請用 | 分隔。單欄文字直接印出。</p>
 <select id=mode aria-label=顯示方式><option>姓名 職稱 並列</option><option>職稱 姓名 並列</option><option>只顯示職稱</option><option>只顯示姓名</option></select><div id=pairSettings class="grid" style="margin-top:12px;padding:12px;background:#f3fbfa;border-radius:10px"><label>職稱大小 <output id=titleSizeO>100%</output><input type=range id=titleSize min=50 max=100 step=5 value=100 aria-label="職稱大小"></label><label>姓名與職稱間距 <output id=pairGapO>35%</output><input type=range id=pairGap min=0 max=100 step=5 value=35 aria-label="姓名與職稱間距"></label><small style="grid-column:1/-1;margin:0">100% 同字級；縮小職稱時，文字底部自動對齊。</small></div><p id=msg role=alert></p></section></div>
-<div><section><h2>即時預覽<b class=end id=dims></b></h2><div id=kaiAlert hidden><p>這台裝置未偵測到標楷體。請載入 kaiu.ttf 或選擇其他字體，才能預覽文字及列印。</p><div class=row><button onclick="$('fontFile').click()">載入標楷體</button><button onclick="$('font').value='Seat3';prepare();refresh()">改用清松手寫體</button></div></div><div id=stage><canvas id=cv></canvas></div>
+<div><section><h2>即時預覽<b class=end id=dims></b></h2><div id=stage><canvas id=cv></canvas></div>
 <div class="row bar"><button id=prev aria-label=上一張>‹</button><select id=pos aria-label=選擇預覽></select><button id=next aria-label=下一張>›</button><small id=count></small></div>
 <label class=row>列印排版<select id=layout style="flex:1"><option>A4 三折立牌（一人一頁）</option><option>多張裁切（原排版）</option></select></label><p id=guide>前兩面各高 10.1 公分，第三面 9.5 公分留白反摺。沿距上緣 10.1、20.2 公分的虛線摺好，放入雙面壓克力夾牌。按「列印立牌」會在新分頁開啟 PDF。請選 A4 直式、實際大小（100%），不要選「符合頁面」。</p><div class="row actions" style="margin-top:12px"><button id=png>下載這張 PNG</button><button class=primary id=printAll>全部列印 / 存成 PDF</button><button class=primary id=pdf>下載 A4 立牌 PDF</button></div><div id=pdfStatus role=status></div><p id=hint style="text-align:right"></p></section>
 <section id=sty><h2>版面設定<button class="link end" onclick="$('fontFile').click()">＋ 載入自己的字型</button></h2><input type=file hidden id=fontFile accept=".ttf,.otf,.woff,.woff2">
@@ -415,18 +415,25 @@ g.lineWidth=(weight+($('bold').checked?1.45:0))*(forms[ch]?.94:.87)*(1+pressure*
 g.beginPath();g.moveTo(...a);g.quadraticCurveTo(...p,...b);g.stroke();a=b}
 r+=1.9}
 g.restore();return true}
+const clearSans='Microsoft JhengHei, sans-serif'
 let kaiReady=false,kaiMissing=false
 async function getKai(){
 for(const family of ['DFKai-SB','標楷體']){
 try{let face=await new FontFace('RealKai','local("'+family+'")').load();document.fonts.add(face);kaiReady=true;return}catch{}}
-kaiMissing=true
 }
 let pending=false,requestNo=0,loaded=new Set(),failed=new Set()
 function prepare(){
 let k=$('font').value,no=++requestNo
 if(k==='kai'&&!kaiReady){
 pending=true;kaiMissing=false
-getKai().finally(()=>{if(no===requestNo){pending=false;refresh()}});return}
+getKai().finally(()=>{
+ if(no!==requestNo)return
+ if(!kaiReady&&$('font').value==='kai'){
+   $('font').value=clearSans
+   kaiMissing=true
+ }
+ pending=false;refresh()
+});return}
 pending=k.startsWith('Seat')&&!loaded.has(k)&&!failed.has(k)
 if(!pending)return
 fetch('seat'+k.slice(4)+'.txt').then(r=>{if(!r.ok)throw Error();return r.text()}).then(data=>{let raw=atob(data),buf=new Uint8Array(raw.length)
@@ -437,8 +444,8 @@ $('font').addEventListener('input',prepare)
 function fontInfo(){
 let k=$('font').value
 $('fontNote').textContent=pending?'字型載入中…':failed.has(k)?'字型未載入，已改用電腦字型。':loaded.has(k)?'內建字型已載入。罕用字會由電腦字型補上。':custom[k]?'已套用本次載入的字型　'+custom[k].name:profiles[k]?'手寫風格模擬，非原版字型。可載入字型檔替換此款。':k==='kai'?'已載入標楷體。':'使用本機字型。'
-if(k==='kai'&&kaiMissing)$('fontNote').textContent='未偵測到標楷體。請按「載入自己的字型」選擇 Windows 的 kaiu.ttf，或改選其他字體。'
-$('kaiAlert').hidden=k!=='kai'||!kaiMissing; $('unbind').hidden=!custom[k]}
+if(k===clearSans&&kaiMissing)$('fontNote').textContent='此裝置未偵測到標楷體，已自動使用清晰黑體。'
+$('unbind').hidden=!custom[k]}
 
 const schoolImg=new Image()
 bg=schoolImg
@@ -449,7 +456,7 @@ $('orig').onclick=()=>choose(defaultImg,'彩色流線')
 $('school').onclick=async()=>{await schoolImg.decode();choose(schoolImg,'福和國中')}
 function draw(lines,c){
 const key=$('font').value,hand=profiles[key]&&!custom[key]
-const family=key.startsWith('Seat')?key+', sans-serif':custom[key]?.family||(hand?'sans-serif':key==='kai'?'RealKai':key)
+const family=key.startsWith('Seat')?key+', sans-serif':custom[key]?.family||(hand?'sans-serif':key==='kai'?(kaiReady?'RealKai, '+clearSans:clearSans):key)
 c.width=Math.round(W*100);c.height=Math.round(H*100);let g=c.getContext('2d'),a=c.width,b=c.height
 g.fillStyle='white';g.fillRect(0,0,a,b)
 let fu=bg===schoolImg
@@ -497,8 +504,8 @@ if(!hand||!/[㐀-鿿]/.test(l)||!letter(g,l,left+dw/2,mid,z,key))g.fillText(l,le
 left+=dw+z*val('space')/100}
 });return c}
 function show(){let empty=!cards.length;at=Math.max(0,Math.min(cards.length-1,at));$('pos').selectedIndex=at
-$('prev').disabled=!at;$('next').disabled=at>=cards.length-1;$('pdf').disabled=$('png').disabled=$('printAll').disabled=empty||pending||!bg.naturalWidth||($('font').value==='kai'&&!kaiReady)
-draw($('font').value==='kai'&&!kaiReady?[]:cards[at]||['校長'],$ ('cv'))}
+$('prev').disabled=!at;$('next').disabled=at>=cards.length-1;$('pdf').disabled=$('png').disabled=$('printAll').disabled=empty||pending||!bg.naturalWidth
+draw(cards[at]||['校長'],$ ('cv'))}
 $('layout').onchange=refresh
 function box(w,h){let k=Math.min(1,20/w,9.7/h);return [w*k,h*k]}
 function refresh(){clearFallback();fontInfo();
